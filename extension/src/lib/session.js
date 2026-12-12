@@ -67,7 +67,10 @@ export async function syncRedeemCookies() {
 
 export async function hasRedeemToken() {
   const cookies = await readHoyolabCookies();
-  return Boolean(cookies.get('cookie_token_v2') || cookies.get('cookie_token'));
+  if (cookies.get('cookie_token_v2') || cookies.get('cookie_token')) return true;
+  // Logging in on the official gift-code page leaves the token on hoyoverse.com only.
+  const own = await chrome.cookies.getAll({ domain: 'hoyoverse.com', name: 'cookie_token_v2' });
+  return own.length > 0;
 }
 
 /**

@@ -18,6 +18,7 @@ const FINAL = {
   [-1073]: 'noAccount',
 };
 const COOLDOWN = -2016;
+const LOGIN_ERRORS = new Set(['redeemLogin', 'noToken']);
 
 async function fetchCodeList(game) {
   const res = await fetch(game.codes.source, { cache: 'no-store', credentials: 'omit' });
@@ -112,6 +113,12 @@ export async function runCodeRedemption({ settings, account }) {
         s.codes[id] = s.codes[id] || { redeemed: {} };
         s.codes[id].redeemed = s.codes[id].redeemed || {};
         s.codes[id].redeemed[code] = entry;
+        // The session works again: drop a stale login warning right away, so it does not
+        // linger if this run is interrupted before its final write.
+        if (LOGIN_ERRORS.has(s.codes[id].lastError)) {
+          s.codes[id].lastError = null;
+          s.codes[id].lastRun = Date.now();
+        }
       });
       if (status === 'redeemed') out.redeemed.push({ id, code, rewards });
     }
